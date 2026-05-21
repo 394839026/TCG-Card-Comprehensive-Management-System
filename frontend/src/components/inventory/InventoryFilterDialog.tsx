@@ -12,6 +12,7 @@ interface FilterState {
   priceMax: string;
   version: string;
   cardProperty: string[];
+  colorIdentity: string[];
 }
 
 interface InventoryFilterDialogProps {
@@ -73,6 +74,16 @@ const cardPropertyOptions = [
   { value: '符文', label: '符文' },
 ];
 
+const colorIdentityOptions = [
+  { value: 'red', label: '红', color: 'bg-red-500' },
+  { value: 'blue', label: '蓝', color: 'bg-blue-500' },
+  { value: 'yellow', label: '黄', color: 'bg-yellow-500' },
+  { value: 'green', label: '绿', color: 'bg-green-500' },
+  { value: 'purple', label: '紫', color: 'bg-purple-500' },
+  { value: 'orange', label: '橙', color: 'bg-orange-500' },
+  { value: 'colorless', label: '无色', color: 'bg-gray-400' },
+];
+
 export function InventoryFilterDialog({ onFilter, currentFilters, selectedGame }: InventoryFilterDialogProps) {
   const [filters, setFilters] = useState<FilterState>(currentFilters);
 
@@ -88,6 +99,7 @@ export function InventoryFilterDialog({ onFilter, currentFilters, selectedGame }
           priceMax: '',
           version: '',
           cardProperty: [],
+          colorIdentity: [],
         };
       }
       
@@ -126,7 +138,7 @@ export function InventoryFilterDialog({ onFilter, currentFilters, selectedGame }
     }
   };
 
-  const toggleOption = (category: 'rarity' | 'itemType' | 'cardProperty', value: string) => {
+  const toggleOption = (category: 'rarity' | 'itemType' | 'cardProperty' | 'colorIdentity', value: string) => {
     setFilters(prev => ({
       ...prev,
       [category]: prev[category].includes(value)
@@ -143,6 +155,7 @@ export function InventoryFilterDialog({ onFilter, currentFilters, selectedGame }
       priceMax: '',
       version: '',
       cardProperty: [],
+      colorIdentity: [],
     };
     setFilters(emptyFilters);
     onFilter(emptyFilters);
@@ -275,6 +288,32 @@ export function InventoryFilterDialog({ onFilter, currentFilters, selectedGame }
                       className="sr-only"
                     />
                     {property.label}
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 色组筛选（所有卡牌类型） */}
+          {selectedGame && (
+            <div>
+              <h4 className="font-medium mb-3">色组</h4>
+              <div className="flex flex-wrap gap-2">
+                {colorIdentityOptions.map((color) => (
+                  <label
+                    key={color.value}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer transition-colors ${
+                      filters.colorIdentity.includes(color.value)
+                        ? `${color.color} text-white`
+                        : 'bg-muted hover:bg-muted/80'
+                    }`}
+                  >
+                    <Checkbox
+                      checked={filters.colorIdentity.includes(color.value)}
+                      onChange={() => toggleOption('colorIdentity', color.value)}
+                      className="sr-only"
+                    />
+                    {color.label}
                   </label>
                 ))}
               </div>

@@ -27,6 +27,7 @@ export interface User {
   level?: number
   exp?: number
   points?: number
+  coins?: number
   expNeeded?: number
   expProgress?: number
   canCheckIn?: boolean
@@ -64,6 +65,7 @@ export const authService = {
         level: backendData.level || 1,
         exp: backendData.exp || 0,
         points: backendData.points || 0,
+        coins: backendData.coins || 0,
       }
     }
   },
@@ -85,6 +87,7 @@ export const authService = {
         level: backendData.level || 1,
         exp: backendData.exp || 0,
         points: backendData.points || 0,
+        coins: backendData.coins || 0,
       }
     }
   },

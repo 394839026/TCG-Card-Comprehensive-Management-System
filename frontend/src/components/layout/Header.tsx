@@ -1,4 +1,4 @@
-import { Bell, Moon, Sun, User, LogOut, Coins, Award } from 'lucide-react'
+import { Bell, Moon, Sun, User, LogOut, Coins, Award, Menu } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { useState } from 'react'
@@ -6,15 +6,18 @@ import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/contexts/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { friendService, messageService, notificationService } from '@/services/api'
+import { useResponsive } from '@/hooks/useResponsive'
 
 interface HeaderProps {
   title?: string
+  onMenuToggle?: () => void
 }
 
-export function Header({ title }: HeaderProps) {
+export function Header({ title, onMenuToggle }: HeaderProps) {
   const [isDark, setIsDark] = useState(false)
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { isMobile } = useResponsive()
 
   const { data: friendRequestsData } = useQuery({
     queryKey: ['friendRequests'],
@@ -38,13 +41,6 @@ export function Header({ title }: HeaderProps) {
   const unreadMessagesCount = unreadMessagesData?.count || 0
   const unreadNotificationsCount = unreadNotificationsData?.count || 0
   
-  console.log('=== Header 未读消息调试 ===')
-  console.log('friendRequestsCount:', friendRequestsCount)
-  console.log('unreadMessagesCount:', unreadMessagesCount)
-  console.log('unreadNotificationsCount:', unreadNotificationsCount)
-  console.log('totalNotifications:', friendRequestsCount + unreadMessagesCount + unreadNotificationsCount)
-  console.log('unreadMessagesData:', unreadMessagesData)
-  
   const totalNotifications = friendRequestsCount + unreadMessagesCount + unreadNotificationsCount
 
   const handleMessageClick = () => {
@@ -63,9 +59,23 @@ export function Header({ title }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-30 glass border-b border-border">
-      <div className="flex items-center justify-between px-6 py-4">
-        <div>
-          {title && <h2 className="text-xl font-semibold">{title}</h2>}
+      <div className="flex items-center justify-between px-4 md:px-6 py-4">
+        {/* 左侧：菜单按钮和标题 */}
+        <div className="flex items-center gap-3">
+          {/* 汉堡菜单按钮 - 仅在移动端显示 */}
+          {isMobile && onMenuToggle && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onMenuToggle}
+              className="rounded-full"
+            >
+              <Menu className="w-5 h-5" />
+            </Button>
+          )}
+          <div>
+            {title && <h2 className="text-xl font-semibold">{title}</h2>}
+          </div>
         </div>
 
         <div className="flex items-center gap-3">
@@ -91,7 +101,7 @@ export function Header({ title }: HeaderProps) {
                 variant="destructive" 
                 className="absolute -top-1 -right-1 h-5 w-5 p-0 text-xs flex items-center justify-center"
               >
-                {totalNotifications}
+                {totalNotifications > 99 ? '99+' : totalNotifications}
               </Badge>
             )}
           </Button>
@@ -102,15 +112,15 @@ export function Header({ title }: HeaderProps) {
               <p className="text-xs text-muted-foreground">{user?.role || 'player'}</p>
             </div>
             
-            {/* 星币和积分显示 */}
-            <div className="flex items-center gap-4 mr-4">
-              <div className="flex items-center gap-2">
+            {/* 星币和积分显示 - 在小屏幕上简化 */}
+            <div className="flex items-center gap-2 md:gap-4 mr-2 md:mr-4">
+              <div className="hidden sm:flex items-center gap-2">
                 <Award className="w-4 h-4 text-yellow-600" />
-                <span className="font-medium text-sm">{user?.points || 0} 积分</span>
+                <span className="font-medium text-sm">{user?.points || 0}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Coins className="w-4 h-4 text-amber-600" />
-                <span className="font-medium text-sm">{user?.coins || 0} 星币</span>
+                <span className="font-medium text-sm">{user?.coins || 0}</span>
               </div>
             </div>
             

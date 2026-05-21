@@ -107,12 +107,11 @@ function generateOrderNumber() {
 }
 
 // 更新时间戳和生成订单号
-tradeListingSchema.pre('save', function(next) {
+tradeListingSchema.pre('save', function() {
   this.updatedAt = new Date();
   if (!this.orderNumber) {
     this.orderNumber = generateOrderNumber();
   }
-  next();
 });
 
 module.exports = mongoose.model('TradeListing', tradeListingSchema);

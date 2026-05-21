@@ -138,12 +138,12 @@ export function PlatformStorePage() {
       queryClient.invalidateQueries({ queryKey: ['platformStoreItems'] })
       queryClient.invalidateQueries({ queryKey: ['platformStoreRedemptions'] })
       
-      // 更新用户星币/积分
-      if (response.success && response.data.user && user && setUser) {
+      // 更新用户星币/积分，确保安全地处理响应数据
+      if (response?.success && response?.data?.user && user && setUser) {
         const updatedUser = {
           ...user,
-          points: response.data.user.points,
-          coins: response.data.user.coins
+          points: response.data.user.points ?? user.points ?? 0,
+          coins: response.data.user.coins ?? user.coins ?? 0,
         }
         setUser(updatedUser)
       }

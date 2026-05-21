@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
-import { Heart, Eye, Share2, Copy, Check, ArrowLeft, BookOpen, TrendingUp, Users, Trophy, Edit3, Trash2, Crown, Sparkles, Shield, Sword, Gem, BookOpen as BookIcon, LayoutGrid, List } from 'lucide-react';
+import { Heart, Eye, Share2, Copy, Check, ArrowLeft, BookOpen, Users, Edit3, Trash2, Crown, Sparkles, Shield, Sword, Gem, BookOpen as BookIcon, LayoutGrid, List } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import { deckService, Deck } from '@/services/api';
 import { toast } from 'sonner';
@@ -91,7 +91,6 @@ const DeckPieChart = ({ data, title }: { data: { name: string; value: number; co
             dataKey="value"
             label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
             labelLine={{ strokeWidth: 1.5 }}
-            labelStyle={{ fontSize: 11, fontWeight: 500 }}
           >
             {data.map((entry, index) => (
               <Cell key={`cell-${index}`} fill={entry.color} />
@@ -112,7 +111,6 @@ const DeckPieChart = ({ data, title }: { data: { name: string; value: number; co
             verticalAlign="middle"
             iconType="circle"
             iconSize={12}
-            textStyle={{ fontSize: 12 }}
             wrapperStyle={{ paddingLeft: '10px' }}
           />
         </PieChart>
@@ -143,8 +141,8 @@ const [viewMode, setViewMode] = useState<'card' | 'list'>('card');
  });
  
  const { data: inventoryData } = useQuery({
- queryKey: ['inventory'],
- queryFn: () => inventoryService.getAll({ limit: 2000 }),
+ queryKey: ['inventoryTemplates'],
+ queryFn: () => inventoryService.getAllTemplates({ limit: 2000 }),
  });
  
  const inventory: InventoryItem[] = inventoryData?.data || [];
@@ -241,11 +239,6 @@ const [viewMode, setViewMode] = useState<'card' | 'list'>('card');
  </Button>
  </div>);
  }
- const cardTypes = deck.cards?.reduce((acc: Record<string, number>, card: any) => {
- const type = typeof card.card === 'string' ? '卡牌' : '其他';
- acc[type] = (acc[type] || 0) + card.quantity;
- return acc;
- }, {});
  const totalCards = deck.cards?.reduce((sum: number, card: any) => sum + card.quantity, 0) || 0;
  return (<>
  <div className="space-y-6">

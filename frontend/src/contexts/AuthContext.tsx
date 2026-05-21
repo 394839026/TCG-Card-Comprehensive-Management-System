@@ -36,7 +36,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         
         // 如果存在已存储的认证信息，则恢复认证状态
         if (storedUser && storedToken) {
-          setUser(storedUser)
+          // 确保用户对象包含所有必需字段，特别是新增的 coins 字段
+          const normalizedUser = {
+            ...storedUser,
+            coins: storedUser.coins ?? 0,
+            points: storedUser.points ?? 0,
+            exp: storedUser.exp ?? 0,
+            level: storedUser.level ?? 1,
+          }
+          setUser(normalizedUser)
           setToken(storedToken)
           
           // 从后端刷新用户信息，获取完整的等级数据

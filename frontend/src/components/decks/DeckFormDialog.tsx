@@ -75,14 +75,22 @@ export function DeckFormDialog({ open, onOpenChange, deck, mode = 'building' }: 
   const [tokens, setTokens] = useState<DeckCard[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   
-  // 获取个人库存，用于验证和扣除
+  // 获取个人库存（构筑模式）或全部模板（编辑模式）
   const { data: inventoryData } = useQuery({
     queryKey: ['inventory'],
     queryFn: () => inventoryService.getAll({ limit: 2000 }),
     enabled: open && mode === 'building',
   });
   
-  const inventory: InventoryItem[] = inventoryData?.data || [];
+  const { data: templateData } = useQuery({
+    queryKey: ['inventory-templates'],
+    queryFn: () => inventoryService.getAllTemplates({ limit: 2000 }),
+    enabled: open && mode === 'collection',
+  });
+  
+  const inventory: InventoryItem[] = mode === 'building' 
+    ? (inventoryData?.data || []) 
+    : (templateData?.data || []);
   
   // 计算新旧卡组的卡牌差异（用于编辑时）
   const calculateCardDiff = (oldDeck: Deck | null, newCards: DeckCard[]) => {
@@ -457,6 +465,7 @@ export function DeckFormDialog({ open, onOpenChange, deck, mode = 'building' }: 
                 onTokensChange={setTokens}
                 selectedGameType={formData.game}
                 mode={mode}
+                inventoryItems={inventory}
               />
             </div>
           <DialogFooter>

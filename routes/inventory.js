@@ -47,7 +47,7 @@ const imageUpload = multer({
 
 router.get('/', protect, async (req, res) => {
   try {
-    const { itemType, search, sort = 'createdAt', order = 'desc', page = 1, limit = 50, rarity, gameType, priceMin, priceMax, showZeroQuantity, version, cardProperty, allTemplates } = req.query;
+    const { itemType, search, sort = 'createdAt', order = 'desc', page = 1, limit = 50, rarity, gameType, priceMin, priceMax, showZeroQuantity, version, cardProperty, colorIdentity, allTemplates } = req.query;
     
     // 如果请求获取所有模板（allTemplates=true），则查找 isTemplate 为 true 的
     const query = {};
@@ -101,6 +101,15 @@ router.get('/', protect, async (req, res) => {
         query.cardProperty = { $in: cardProperty.split(',') };
       } else {
         query.cardProperty = cardProperty;
+      }
+    }
+
+    // 色组筛选
+    if (colorIdentity && colorIdentity !== 'all') {
+      if (colorIdentity.includes(',')) {
+        query.colorIdentity = { $in: colorIdentity.split(',') };
+      } else {
+        query.colorIdentity = colorIdentity;
       }
     }
 
@@ -843,7 +852,7 @@ router.put('/:id',
       }
 
       if (isAdmin) {
-        const { itemName, itemType, quantity, value, description, tags, rarity, runeCardInfo, cardProperty } = req.body;
+        const { itemName, itemType, quantity, value, description, tags, rarity, runeCardInfo, cardProperty, condition, colorIdentity, images } = req.body;
         if (itemName) item.itemName = itemName;
         if (itemType) item.itemType = itemType;
         if (quantity !== undefined) item.quantity = quantity;
@@ -853,6 +862,9 @@ router.put('/:id',
         if (rarity) item.rarity = rarity;
         if (runeCardInfo) item.runeCardInfo = runeCardInfo;
         if (cardProperty !== undefined) item.cardProperty = cardProperty;
+        if (condition) item.condition = condition;
+        if (colorIdentity) item.colorIdentity = colorIdentity;
+        if (images) item.images = images;
       } else {
         if (req.body.quantity !== undefined) {
           item.quantity = req.body.quantity;

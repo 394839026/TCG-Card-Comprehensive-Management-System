@@ -14,6 +14,17 @@ import { useAuth } from '@/contexts/AuthContext'
 import { toast } from 'sonner'
 import { Search, Plus, Trash2, ArrowLeft, Layers, CheckCircle2, XCircle, Clock, User, Check, X, Key, BookOpen } from 'lucide-react'
 
+const GAME_TYPES: Record<string, string> = {
+  'rune': '符文战场',
+  'shadowverse-evolve': '影之诗进化对决',
+};
+
+const FORMAT_TYPES: Record<string, string> = {
+  'casual': '休闲',
+  'competitive': '竞技',
+  'creative': '脑洞',
+};
+
 export function TeamDecksPage() {
   const { id: teamId } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -255,7 +266,7 @@ export function TeamDecksPage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <CardTitle className="text-lg truncate">{deck.name}</CardTitle>
-                  <p className="text-xs text-muted-foreground">{deck.game}</p>
+                  <p className="text-xs text-muted-foreground">{GAME_TYPES[deck.game] || deck.game}</p>
                 </div>
               </div>
             </CardHeader>
@@ -267,7 +278,7 @@ export function TeamDecksPage() {
                 </Badge>
                 {deck.format && (
                   <Badge variant="outline" className="text-xs">
-                    {deck.format}
+                    {FORMAT_TYPES[deck.format] || deck.format}
                   </Badge>
                 )}
               </div>
@@ -535,7 +546,7 @@ export function TeamDecksPage() {
                     onClick={() => setSelectedDeckId(deck._id)}
                   >
                     <div className="font-medium">{deck.name}</div>
-                    <div className="text-sm text-muted-foreground">{deck.game}</div>
+                    <div className="text-sm text-muted-foreground">{GAME_TYPES[deck.game] || deck.game}</div>
                   </div>
                 ))}
               </div>

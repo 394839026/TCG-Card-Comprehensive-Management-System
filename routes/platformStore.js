@@ -326,8 +326,18 @@ router.post('/:id/redeem', protect, rateLimit(redeemLimiter), async (req, res) =
         } else if (storeItem.itemType === 'exp') {
           // 处理经验值
           const expToAdd = (storeItem.price * quantity) * (storeItem.itemQuantity || 1);
-          await user.addExp(expToAdd);
-          await user.save({ session });
+          
+          // 直接操作经验值，不使用addExp方法（避免事务问题）
+          if (user.level < 100 && expToAdd > 0) {
+            user.exp += expToAdd;
+            // 检查是否升级，上限100级
+            while (user.exp >= 100 && user.level < 100) {
+              user.exp -= 100;
+              user.level += 1;
+            }
+            // 使用事务保存
+            await user.save({ session });
+          }
         } else if (storeItem.itemType === 'coins') {
           await User.findByIdAndUpdate(
             userId,

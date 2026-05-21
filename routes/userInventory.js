@@ -140,7 +140,7 @@ const updateTaskProgress = async (userId, action, count = 1) => {
 
 router.get('/', protect, async (req, res) => {
   try {
-    const { itemType, search, sort = 'createdAt', order = 'desc', page = 1, limit, rarity, gameType, priceMin, priceMax, showZeroQuantity, version, cardProperty } = req.query;
+    const { itemType, search, sort = 'createdAt', order = 'desc', page = 1, limit, rarity, gameType, priceMin, priceMax, showZeroQuantity, version, cardProperty, colorIdentity } = req.query;
     console.log('=== 用户库存查询 ===');
     console.log('搜索词:', search);
     console.log('稀有度:', rarity);
@@ -224,6 +224,14 @@ router.get('/', protect, async (req, res) => {
         query.cardProperty = { $in: cardProperty.split(',') };
       } else {
         query.cardProperty = cardProperty;
+      }
+    }
+
+    if (colorIdentity && colorIdentity !== 'all') {
+      if (colorIdentity.includes(',')) {
+        query.colorIdentity = { $in: colorIdentity.split(',') };
+      } else {
+        query.colorIdentity = colorIdentity;
       }
     }
 

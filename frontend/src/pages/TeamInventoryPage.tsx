@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useParams, useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -11,9 +11,28 @@ import { teamInventoryService, TeamInventoryItem, DonationRequest } from '@/serv
 import { teamService, Team } from '@/services/api'
 import { useAuth } from '@/contexts/AuthContext'
 import { toast } from 'sonner'
-import { Package, Search, Plus, Trash2, ArrowLeft, Boxes, CheckCircle2, XCircle, Clock, User, Shield, Crown, Heart, Check, X, Key } from 'lucide-react'
+import { Package, Search, Trash2, ArrowLeft, Boxes, CheckCircle2, Clock, Heart, Check, X, Key } from 'lucide-react'
 import { formatCurrency } from '@/lib/utils'
 import { AddTeamInventoryDialog } from '@/components/inventory/AddTeamInventoryDialog'
+
+// 扩展类型定义
+interface InventoryData {
+  data: TeamInventoryItem[]
+  stats?: {
+    totalItems?: number
+    availableItems?: number
+    borrowedItems?: number
+  }
+}
+
+interface TeamInventoryItemExt extends TeamInventoryItem {
+  borrowRecordId?: string
+}
+
+interface UserExt {
+  _id?: string | number
+  id?: string | number
+}
 
 export function TeamInventoryPage() {
   const { id: teamId } = useParams<{ id: string }>()
@@ -35,7 +54,7 @@ export function TeamInventoryPage() {
     enabled: !!teamId
   })
 
-  const { data: inventoryData, isLoading, error } = useQuery({
+  const { data: inventoryData, isLoading, error } = useQuery<InventoryData>({
     queryKey: ['teamInventory', teamId, searchTerm],
     queryFn: async () => {
       console.log('[TeamInventory] 正在获取库存，teamId:', teamId);
@@ -43,13 +62,17 @@ export function TeamInventoryPage() {
       console.log('[TeamInventory] 获取结果:', result);
       return result;
     },
-    enabled: !!teamId,
-    onError: (err) => {
-      console.error('[TeamInventory] 获取库存错误:', err);
-    }
+    enabled: !!teamId
   })
 
-  const { data: donationData, refetch: refetchDonations } = useQuery({
+  // 单独处理错误
+  useEffect(() => {
+    if (error) {
+      console.error('[TeamInventory] 获取库存错误:', error);
+    }
+  }, [error])
+
+  const { data: donationData } = useQuery<{ data: DonationRequest[] }>({
     queryKey: ['donationRequests', teamId],
     queryFn: () => teamInventoryService.getDonationRequests(teamId!),
     enabled: !!teamId
@@ -211,21 +234,21 @@ export function TeamInventoryPage() {
   const borrowRecords: any[] = borrowRecordsData?.data || []
   const stats = inventoryData?.stats
 
-  const isAdmin = user?.role === 'admin' || user?.role === 'superadmin'
+  const isAdmin = (user as any)?.role === 'admin' || (user as any)?.role === 'superadmin'
   
   // 统一获取用户的ID
-  const userId = user?._id?.toString() || user?.id?.toString()
+  const userId = (user as UserExt)?._id?.toString() || (user as UserExt)?.id?.toString()
   
   // 判断是否是队长
   const isLeader = (() => {
     if (!team || !userId) return false
-    const teamOwnerId = team.owner?._id?.toString() || team.owner?.toString()
+    const teamOwnerId = (team.owner as any)?._id?.toString() || (team.owner as any)?.toString()
     return teamOwnerId === userId
   })()
   
   // 判断是否是管理员
   const isManager = team?.members?.some(m => {
-    const memberUserId = m.user?._id?.toString() || m.user?.toString()
+    const memberUserId = (m.user as any)?._id?.toString() || (m.user as any)?.toString()
     return memberUserId === userId && m.role === 'manager'
   })
   
@@ -234,7 +257,7 @@ export function TeamInventoryPage() {
     if (!team || !userId) return false
     if (isLeader) return true
     return team.members?.some(m => {
-      const memberUserId = m.user?._id?.toString() || m.user?.toString()
+      const memberUserId = (m.user as any)?._id?.toString() || (m.user as any)?.toString()
       return memberUserId === userId
     })
   })()
@@ -410,7 +433,7 @@ export function TeamInventoryPage() {
                     variant="outline"
                     className="flex-1"
                     onClick={() => {
-                      const recordId = item.borrowRecordId || item._id
+                      const recordId = (item as TeamInventoryItemExt).borrowRecordId || item._id
                       if (confirm('确定要归还这个物品吗？')) {
                         returnItemMutation.mutate(recordId)
                       }
@@ -497,7 +520,7 @@ export function TeamInventoryPage() {
                   <div className="flex gap-2">
                     {/* 撤回按钮（仅捐赠者本人） */}
                     {(() => {
-                      const requestAddedBy = request.addedBy?._id?.toString() || request.addedBy?.toString()
+                      const requestAddedBy = (request.addedBy as any)?._id?.toString() || (request.addedBy as any)?.toString()
                       const isOwner = requestAddedBy === userId
                       return isOwner ? (
                         <Button
@@ -742,7 +765,6 @@ export function TeamInventoryPage() {
         open={addDialogOpen}
         onOpenChange={setAddDialogOpen}
         onAddItem={handleAddItem}
-        teamId={teamId!}
       />
 
       <div className="flex items-center justify-between flex-wrap gap-4">

@@ -186,6 +186,12 @@ const inventoryItemSchema = new mongoose.Schema({
     enum: ['传奇', '英雄', '专属', '单位', '装备', '法术', '战场', '指示物', '符文'],
     default: null
   },
+  // 色组 - 支持红、蓝、黄、绿、紫、橙、无色，除无色外最多两种颜色
+  colorIdentity: {
+    type: [String],
+    enum: ['red', 'blue', 'yellow', 'green', 'purple', 'orange', 'colorless'],
+    default: []
+  },
   // 关联店铺
   relatedShop: {
     type: mongoose.Schema.Types.ObjectId,

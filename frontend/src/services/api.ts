@@ -868,12 +868,12 @@ export const messageService = {
   },
 
   getMessages: async (conversationId: string) => {
-    const response = await apiClient.get(`/trade/messages/${conversationId}`)
+    const response = await apiClient.get(`/trade/messages/conversation/${conversationId}`)
     return response.data
   },
 
   sendMessage: async (conversationId: string, content: string) => {
-    const response = await apiClient.post(`/trade/messages/${conversationId}`, { content })
+    const response = await apiClient.post(`/trade/messages/conversation/${conversationId}`, { content })
     return response.data
   },
 

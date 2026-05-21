@@ -60,6 +60,16 @@ const CARD_PROPERTIES = [
   { id: '符文', name: '符文' },
 ]
 
+const COLOR_IDENTITIES = [
+  { id: 'red', name: '红', color: 'bg-red-500' },
+  { id: 'blue', name: '蓝', color: 'bg-blue-500' },
+  { id: 'yellow', name: '黄', color: 'bg-yellow-500' },
+  { id: 'green', name: '绿', color: 'bg-green-500' },
+  { id: 'purple', name: '紫', color: 'bg-purple-500' },
+  { id: 'orange', name: '橙', color: 'bg-orange-500' },
+  { id: 'colorless', name: '无色', color: 'bg-gray-400' },
+]
+
 export function InventoryTemplateDialog({ open, onOpenChange, item }: InventoryTemplateDialogProps) {
   const queryClient = useQueryClient()
   const [formData, setFormData] = useState({
@@ -70,6 +80,7 @@ export function InventoryTemplateDialog({ open, onOpenChange, item }: InventoryT
     condition: '',
     description: '',
     cardProperty: '无',
+    colorIdentity: [] as string[],
     runeCardInfo: {
       version: 'OGN',
       cardNumber: '',
@@ -92,6 +103,7 @@ export function InventoryTemplateDialog({ open, onOpenChange, item }: InventoryT
         condition: item.condition || '',
         description: item.description || '',
         cardProperty: item.cardProperty || '无',
+        colorIdentity: Array.isArray(item.colorIdentity) ? item.colorIdentity : [],
         runeCardInfo: item.runeCardInfo || {
           version: 'OGN',
           cardNumber: '',
@@ -111,6 +123,7 @@ export function InventoryTemplateDialog({ open, onOpenChange, item }: InventoryT
         condition: '',
         description: '',
         cardProperty: '无',
+        colorIdentity: [],
         runeCardInfo: {
           version: 'OGN',
           cardNumber: '',
@@ -229,6 +242,9 @@ export function InventoryTemplateDialog({ open, onOpenChange, item }: InventoryT
         : undefined,
       cardProperty: formData.gameType === 'rune' && formData.itemType === 'card' 
         ? (formData.cardProperty === '无' ? null : formData.cardProperty)
+        : undefined,
+      colorIdentity: formData.itemType === 'card' && formData.colorIdentity.length > 0 
+        ? formData.colorIdentity 
         : undefined,
       images: !item?.id && currentImage ? [currentImage] : undefined,
     }
@@ -380,42 +396,126 @@ export function InventoryTemplateDialog({ open, onOpenChange, item }: InventoryT
                     </SelectContent>
                   </Select>
                 </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="colorIdentity">色组（可多选，最多2种，无色与其他颜色互斥）</Label>
+                  <div className="flex flex-wrap gap-2">
+                    {COLOR_IDENTITIES.map((color) => {
+                      const isSelected = formData.colorIdentity.includes(color.id)
+                      const canSelect = () => {
+                        if (isSelected) return true
+                        if (color.id === 'colorless') {
+                          return formData.colorIdentity.length === 0
+                        }
+                        if (formData.colorIdentity.includes('colorless')) {
+                          return false
+                        }
+                        return formData.colorIdentity.length < 2
+                      }
+                      return (
+                        <Button
+                          key={color.id}
+                          type="button"
+                          variant={isSelected ? 'default' : 'outline'}
+                          className={`${isSelected ? `${color.color} text-white hover:opacity-90` : ''}`}
+                          onClick={() => {
+                            if (!canSelect()) return
+                            setFormData(prev => {
+                              let newColorIdentity = isSelected
+                                ? prev.colorIdentity.filter(id => id !== color.id)
+                                : [...prev.colorIdentity, color.id]
+                              if (color.id === 'colorless') {
+                                newColorIdentity = ['colorless']
+                              }
+                              return { ...prev, colorIdentity: newColorIdentity }
+                            })
+                          }}
+                          disabled={!canSelect() && !isSelected}
+                        >
+                          {color.name}
+                        </Button>
+                      )
+                    })}
+                  </div>
+                </div>
               </>
             )}
 
             {formData.itemType === 'card' && !isRuneCard && (
-              <div className="grid grid-cols-2 gap-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="rarity">稀有度</Label>
-                  <Select value={formData.rarity} onValueChange={(value) => setFormData({ ...formData, rarity: value })}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="选择稀有度" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="common">普通 (N)</SelectItem>
-                      <SelectItem value="uncommon">非普通 (R)</SelectItem>
-                      <SelectItem value="rare">稀有 (SR)</SelectItem>
-                      <SelectItem value="super_rare">超稀有 (HR)</SelectItem>
-                      <SelectItem value="ultra_rare">极稀有 (UR)</SelectItem>
-                      <SelectItem value="secret_rare">秘密稀有 (SEC)</SelectItem>
-                    </SelectContent>
-                  </Select>
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="rarity">稀有度</Label>
+                    <Select value={formData.rarity} onValueChange={(value) => setFormData({ ...formData, rarity: value })}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="选择稀有度" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="common">普通 (N)</SelectItem>
+                        <SelectItem value="uncommon">非普通 (R)</SelectItem>
+                        <SelectItem value="rare">稀有 (SR)</SelectItem>
+                        <SelectItem value="super_rare">超稀有 (HR)</SelectItem>
+                        <SelectItem value="ultra_rare">极稀有 (UR)</SelectItem>
+                        <SelectItem value="secret_rare">秘密稀有 (SEC)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="condition">品相</Label>
+                    <Select value={formData.condition} onValueChange={(value) => setFormData({ ...formData, condition: value })}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="选择品相" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="mint">Mint (完美)</SelectItem>
+                        <SelectItem value="near_mint">Near Mint (近完美)</SelectItem>
+                        <SelectItem value="excellent">Excellent (优秀)</SelectItem>
+                        <SelectItem value="good">Good (良好)</SelectItem>
+                        <SelectItem value="fair">Fair (一般)</SelectItem>
+                        <SelectItem value="poor">Poor (不良)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="condition">品相</Label>
-                  <Select value={formData.condition} onValueChange={(value) => setFormData({ ...formData, condition: value })}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="选择品相" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="mint">Mint (完美)</SelectItem>
-                      <SelectItem value="near_mint">Near Mint (近完美)</SelectItem>
-                      <SelectItem value="excellent">Excellent (优秀)</SelectItem>
-                      <SelectItem value="good">Good (良好)</SelectItem>
-                      <SelectItem value="fair">Fair (一般)</SelectItem>
-                      <SelectItem value="poor">Poor (不良)</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label htmlFor="colorIdentity">色组（可多选，最多2种，无色与其他颜色互斥）</Label>
+                  <div className="flex flex-wrap gap-2">
+                    {COLOR_IDENTITIES.map((color) => {
+                      const isSelected = formData.colorIdentity.includes(color.id)
+                      const canSelect = () => {
+                        if (isSelected) return true
+                        if (color.id === 'colorless') {
+                          return formData.colorIdentity.length === 0
+                        }
+                        if (formData.colorIdentity.includes('colorless')) {
+                          return false
+                        }
+                        return formData.colorIdentity.length < 2
+                      }
+                      return (
+                        <Button
+                          key={color.id}
+                          type="button"
+                          variant={isSelected ? 'default' : 'outline'}
+                          className={`${isSelected ? `${color.color} text-white hover:opacity-90` : ''}`}
+                          onClick={() => {
+                            if (!canSelect()) return
+                            setFormData(prev => {
+                              let newColorIdentity = isSelected
+                                ? prev.colorIdentity.filter(id => id !== color.id)
+                                : [...prev.colorIdentity, color.id]
+                              if (color.id === 'colorless') {
+                                newColorIdentity = ['colorless']
+                              }
+                              return { ...prev, colorIdentity: newColorIdentity }
+                            })
+                          }}
+                          disabled={!canSelect() && !isSelected}
+                        >
+                          {color.name}
+                        </Button>
+                      )
+                    })}
+                  </div>
                 </div>
               </div>
             )}

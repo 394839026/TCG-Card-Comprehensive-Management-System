@@ -6,6 +6,7 @@ import { AuthProvider } from './contexts/AuthContext'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { SuperAdminProtectedRoute } from './components/SuperAdminProtectedRoute'
 import { MainLayout } from './components/layout/MainLayout'
+import { ResponsiveProvider } from './components/layout/ResponsiveLayout'
 import { LoginPage } from './pages/LoginPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { InventoryPage } from './pages/InventoryPage'
@@ -90,150 +91,153 @@ function App() {
   return (
     // 认证上下文提供者 - 为整个应用提供认证状态
     <AuthProvider>
-      {/* 浏览器路由 - 使用HTML5 History API */}
-      <BrowserRouter>
-        {/* 路由配置 */}
-        <Routes>
-          {/* 认证路由 - 无需登录即可访问 */}
-          <Route path="/login" element={<LoginPage />} />
-          
-          {/* 受保护路由 - 需要登录才能访问，包含主布局 */}
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <MainLayout />
-              </ProtectedRoute>
-            }
-          >
-            {/* 首页重定向到仪表板 */}
-            <Route index element={<Navigate to="/dashboard" replace />} />
-            {/* 仪表板 - 用户概览页面 */}
-            <Route path="dashboard" element={<DashboardPage />} />
-            {/* 公告页面 */}
-            <Route path="announcements" element={<AnnouncementsPage />} />
-            {/* 任务页面 */}
-            <Route path="tasks" element={<TasksPage />} />
-            {/* 智库兑换中心页面 */}
-            <Route path="platform-store" element={<PlatformStorePage />} />
-            {/* 个人库存页面 */}
-            <Route path="inventory" element={<InventoryPage />} />
-            {/* 我的背包页面 */}
-            <Route path="backpack" element={<BackpackPage />} />
-            {/* 团队列表页面 */}
-            <Route path="teams" element={<TeamsPage />} />
-            {/* 团队详情页面 */}
-            <Route path="teams/:id" element={<TeamDetailPage />} />
-            {/* 团队库存页面 */}
-            <Route path="teams/:id/inventory" element={<TeamInventoryPage />} />
-            {/* 团队构筑页面 */}
-            <Route path="teams/:id/decks" element={<TeamDecksPage />} />
-            {/* 商店列表页面 */}
-            <Route path="shops" element={<ShopsPage />} />
-            {/* 商店仪表板 */}
-            <Route path="shops/:id/dashboard" element={<ShopDashboardPage />} />
-            {/* 商店管理页面 */}
-            <Route path="shops/:id/management" element={<ShopManagementPage />} />
-            {/* 卡组构建页面 */}
-            <Route path="deck-building" element={<DeckBuildingPage />} />
-            {/* 卡组收藏页面 */}
-            <Route path="decks" element={<DeckCollectionPage />} />
-            {/* 卡组详情页面 */}
-            <Route path="decks/:id" element={<DeckDetailPage />} />
-            {/* 抽卡页面 */}
-            <Route path="/gacha" element={<GachaPage />} />
-            {/* 对战工具 */}
-            <Route path="/rune-battle-calculator" element={<RuneBattleCalculatorPage />} />
-            {/* 交易市场页面 */}
-            <Route path="marketplace" element={<MarketplacePage />} />
-            {/* 交易历史页面 */}
-            <Route path="marketplace/history" element={<TradeHistoryPage />} />
-            {/* 消息页面 */}
-            <Route path="messages" element={<MessagesPage />} />
-            {/* 好友页面 */}
-            <Route path="friends" element={<FriendsPage />} />
-            {/* 查看他人库存页面 */}
-            <Route path="user-inventory/:userId" element={<UserInventoryViewPage />} />
-            {/* 团队邀请页面 */}
-            <Route path="team-invites" element={<TeamInvitesPage />} />
-            {/* 收藏页面 */}
-            <Route path="favorites" element={<OrdersAndFavoritesPage />} />
-            {/* 订单页面 */}
-            <Route path="orders" element={<OrdersAndFavoritesPage />} />
-            {/* 群聊管理页面 - 管理员专属 */}
-            <Route path="group-chats" element={
-              <AnalyticsProtectedRoute>
-                <GroupChatManagementPage />
-              </AnalyticsProtectedRoute>
-            } />
-            {/* 设置页面 */}
-            <Route path="settings" element={<SettingsPage />} />
-            {/* 权限管理页面 - 超级管理员专属 */}
+      {/* 响应式布局提供者 - 为整个应用提供响应式状态 */}
+      <ResponsiveProvider>
+        {/* 浏览器路由 - 使用HTML5 History API */}
+        <BrowserRouter>
+          {/* 路由配置 */}
+          <Routes>
+            {/* 认证路由 - 无需登录即可访问 */}
+            <Route path="/login" element={<LoginPage />} />
+            
+            {/* 受保护路由 - 需要登录才能访问，包含主布局 */}
             <Route
-              path="permissions"
+              path="/"
               element={
-                <SuperAdminProtectedRoute>
-                  <PermissionManagementPage />
-                </SuperAdminProtectedRoute>
+                <ProtectedRoute>
+                  <MainLayout />
+                </ProtectedRoute>
               }
-            />
-            {/* 库存数据管理页面 - 超级管理员专属 */}
-            <Route
-              path="inventory-data-management"
-              element={
-                <SuperAdminProtectedRoute>
-                  <InventoryDataManagementPage />
-                </SuperAdminProtectedRoute>
-              }
-            />
-            {/* 任务管理页面 - 管理员专属 */}
-            <Route
-              path="task-management"
-              element={
+            >
+              {/* 首页重定向到仪表板 */}
+              <Route index element={<Navigate to="/dashboard" replace />} />
+              {/* 仪表板 - 用户概览页面 */}
+              <Route path="dashboard" element={<DashboardPage />} />
+              {/* 公告页面 */}
+              <Route path="announcements" element={<AnnouncementsPage />} />
+              {/* 任务页面 */}
+              <Route path="tasks" element={<TasksPage />} />
+              {/* 智库兑换中心页面 */}
+              <Route path="platform-store" element={<PlatformStorePage />} />
+              {/* 个人库存页面 */}
+              <Route path="inventory" element={<InventoryPage />} />
+              {/* 我的背包页面 */}
+              <Route path="backpack" element={<BackpackPage />} />
+              {/* 团队列表页面 */}
+              <Route path="teams" element={<TeamsPage />} />
+              {/* 团队详情页面 */}
+              <Route path="teams/:id" element={<TeamDetailPage />} />
+              {/* 团队库存页面 */}
+              <Route path="teams/:id/inventory" element={<TeamInventoryPage />} />
+              {/* 团队构筑页面 */}
+              <Route path="teams/:id/decks" element={<TeamDecksPage />} />
+              {/* 商店列表页面 */}
+              <Route path="shops" element={<ShopsPage />} />
+              {/* 商店仪表板 */}
+              <Route path="shops/:id/dashboard" element={<ShopDashboardPage />} />
+              {/* 商店管理页面 */}
+              <Route path="shops/:id/management" element={<ShopManagementPage />} />
+              {/* 卡组构建页面 */}
+              <Route path="deck-building" element={<DeckBuildingPage />} />
+              {/* 卡组收藏页面 */}
+              <Route path="decks" element={<DeckCollectionPage />} />
+              {/* 卡组详情页面 */}
+              <Route path="decks/:id" element={<DeckDetailPage />} />
+              {/* 抽卡页面 */}
+              <Route path="/gacha" element={<GachaPage />} />
+              {/* 对战工具 */}
+              <Route path="/rune-battle-calculator" element={<RuneBattleCalculatorPage />} />
+              {/* 交易市场页面 */}
+              <Route path="marketplace" element={<MarketplacePage />} />
+              {/* 交易历史页面 */}
+              <Route path="marketplace/history" element={<TradeHistoryPage />} />
+              {/* 消息页面 */}
+              <Route path="messages" element={<MessagesPage />} />
+              {/* 好友页面 */}
+              <Route path="friends" element={<FriendsPage />} />
+              {/* 查看他人库存页面 */}
+              <Route path="user-inventory/:userId" element={<UserInventoryViewPage />} />
+              {/* 团队邀请页面 */}
+              <Route path="team-invites" element={<TeamInvitesPage />} />
+              {/* 收藏页面 */}
+              <Route path="favorites" element={<OrdersAndFavoritesPage />} />
+              {/* 订单页面 */}
+              <Route path="orders" element={<OrdersAndFavoritesPage />} />
+              {/* 群聊管理页面 - 管理员专属 */}
+              <Route path="group-chats" element={
                 <AnalyticsProtectedRoute>
-                  <TaskManagementPage />
+                  <GroupChatManagementPage />
                 </AnalyticsProtectedRoute>
-              }
-            />
-            {/* 平台商城管理页面 - 管理员专属 */}
-            <Route
-              path="platform-store-management"
-              element={
-                <AnalyticsProtectedRoute>
-                  <PlatformStoreManagementPage />
-                </AnalyticsProtectedRoute>
-              }
-            />
-            {/* 抽卡概率管理页面 - 管理员专属 */}
-            <Route
-              path="gacha-probability"
-              element={
-                <AnalyticsProtectedRoute>
-                  <GachaProbabilityManager />
-                </AnalyticsProtectedRoute>
-              }
-            />
-            {/* 卡片类型管理页面 - 管理员专属 */}
-            <Route
-              path="card-type-management"
-              element={
-                <AnalyticsProtectedRoute>
-                  <CardTypeManagementPage />
-                </AnalyticsProtectedRoute>
-              }
-            />
-            {/* 音乐管理页面 - 管理员专属 */}
-            <Route
-              path="music-management"
-              element={
-                <AnalyticsProtectedRoute>
-                  <MusicManagementPage />
-                </AnalyticsProtectedRoute>
-              }
-            />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+              } />
+              {/* 设置页面 */}
+              <Route path="settings" element={<SettingsPage />} />
+              {/* 权限管理页面 - 超级管理员专属 */}
+              <Route
+                path="permissions"
+                element={
+                  <SuperAdminProtectedRoute>
+                    <PermissionManagementPage />
+                  </SuperAdminProtectedRoute>
+                }
+              />
+              {/* 库存数据管理页面 - 超级管理员专属 */}
+              <Route
+                path="inventory-data-management"
+                element={
+                  <SuperAdminProtectedRoute>
+                    <InventoryDataManagementPage />
+                  </SuperAdminProtectedRoute>
+                }
+              />
+              {/* 任务管理页面 - 管理员专属 */}
+              <Route
+                path="task-management"
+                element={
+                  <AnalyticsProtectedRoute>
+                    <TaskManagementPage />
+                  </AnalyticsProtectedRoute>
+                }
+              />
+              {/* 平台商城管理页面 - 管理员专属 */}
+              <Route
+                path="platform-store-management"
+                element={
+                  <AnalyticsProtectedRoute>
+                    <PlatformStoreManagementPage />
+                  </AnalyticsProtectedRoute>
+                }
+              />
+              {/* 抽卡概率管理页面 - 管理员专属 */}
+              <Route
+                path="gacha-probability"
+                element={
+                  <AnalyticsProtectedRoute>
+                    <GachaProbabilityManager />
+                  </AnalyticsProtectedRoute>
+                }
+              />
+              {/* 卡片类型管理页面 - 管理员专属 */}
+              <Route
+                path="card-type-management"
+                element={
+                  <AnalyticsProtectedRoute>
+                    <CardTypeManagementPage />
+                  </AnalyticsProtectedRoute>
+                }
+              />
+              {/* 音乐管理页面 - 管理员专属 */}
+              <Route
+                path="music-management"
+                element={
+                  <AnalyticsProtectedRoute>
+                    <MusicManagementPage />
+                  </AnalyticsProtectedRoute>
+                }
+              />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </ResponsiveProvider>
     </AuthProvider>
   )
 }

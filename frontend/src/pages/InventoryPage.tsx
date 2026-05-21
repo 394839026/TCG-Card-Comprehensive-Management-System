@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -12,6 +13,7 @@ import { formatCurrency } from '@/lib/utils'
 import { toast } from 'sonner'
 import { InventoryFilterDialog } from '@/components/inventory/InventoryFilterDialog'
 import { UserInventoryEditDialog } from '@/components/inventory/UserInventoryEditDialog'
+import { InventoryViewRequestDialog } from '@/components/inventory/InventoryViewRequestDialog'
 
 interface FilterState {
   rarity: string[];
@@ -20,6 +22,7 @@ interface FilterState {
   priceMax: string;
   version: string;
   cardProperty: string[];
+  colorIdentity: string[];
 }
 
 const GAME_TYPES = [
@@ -59,6 +62,16 @@ const GAME_TYPE_MAP: Record<string, { name: string; color: string }> = {
   'shadowverse-evolve': { name: '影之诗进化对决', color: 'bg-purple-600' },
 }
 
+const COLOR_IDENTITY_MAP: Record<string, { name: string; color: string }> = {
+  'red': { name: '红', color: 'bg-red-500' },
+  'blue': { name: '蓝', color: 'bg-blue-500' },
+  'yellow': { name: '黄', color: 'bg-yellow-500' },
+  'green': { name: '绿', color: 'bg-green-500' },
+  'purple': { name: '紫', color: 'bg-purple-500' },
+  'orange': { name: '橙', color: 'bg-orange-500' },
+  'colorless': { name: '无色', color: 'bg-gray-500' },
+}
+
 const getRarityDisplay = (rarity: string) => RARITY_MAP[rarity] || rarity
 const getItemTypeDisplay = (type: string) => ITEM_TYPE_MAP[type] || type
 
@@ -82,10 +95,12 @@ const getBackgroundGradient = (gameType: string | string[] | undefined) => {
 }
 
 export function InventoryPage() {
+  const [searchParams] = useSearchParams()
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
   const [searchTerm, setSearchTerm] = useState('')
   const [showZeroQuantity, setShowZeroQuantity] = useState(true)
   const [userEditOpen, setUserEditOpen] = useState(false)
+  const [viewRequestOpen, setViewRequestOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null)
   const [selectedGame, setSelectedGame] = useState<string>('')
   const [filters, setFilters] = useState<FilterState>({
@@ -95,6 +110,7 @@ export function InventoryPage() {
     priceMax: '',
     version: '',
     cardProperty: [],
+    colorIdentity: [],
   })
   const [page, setPage] = useState(1)
   const [sortBy, setSortBy] = useState<'userQuantity' | 'userValue' | 'runeCardInfo.cardNumber' | 'createdAt'>('createdAt')
@@ -123,9 +139,18 @@ export function InventoryPage() {
         priceMax: '',
         version: '',
         cardProperty: [],
+        colorIdentity: [],
       })
     }
   }, [selectedGame])
+
+  // 监听 URL 参数，自动打开库存查看申请对话框
+  useEffect(() => {
+    const showViewRequests = searchParams.get('showViewRequests')
+    if (showViewRequests === 'true') {
+      setViewRequestOpen(true)
+    }
+  }, [searchParams])
 
   // Stable query key using JSON.stringify for arrays
   const queryKey = useMemo(() => [
@@ -139,6 +164,7 @@ export function InventoryPage() {
     filters.priceMax,
     filters.version,
     JSON.stringify(filters.cardProperty),
+    JSON.stringify(filters.colorIdentity),
     showZeroQuantity,
     sortBy,
     sortOrder,
@@ -157,6 +183,7 @@ export function InventoryPage() {
       priceMax: filters.priceMax || undefined,
       version: filters.version || undefined,
       cardProperty: filters.cardProperty.length > 0 ? filters.cardProperty.join(',') : undefined,
+      colorIdentity: filters.colorIdentity.length > 0 ? filters.colorIdentity.join(',') : undefined,
       showZeroQuantity: showZeroQuantity ? 'true' : 'false',
       sort: sortBy,
       order: sortOrder,
@@ -171,15 +198,15 @@ export function InventoryPage() {
 
   // 清空用户库存 mutation
   const clearUserInventoryMutation = useMutation({
-    mutationFn: () => inventoryService.clearUserInventory(),
+    mutationFn: () => inventoryService.clearAll(),
     onSuccess: (data) => {
       toast.success(data?.message || '个人库存已清空')
       queryClient.invalidateQueries({ queryKey: ['inventory'], exact: false })
       queryClient.invalidateQueries({ queryKey: ['inventoryStats'] })
       setClearConfirmOpen(false)
     },
-    onError: (error: any) => {
-      const message = error?.response?.data?.message || '清空失败'
+    onError: (error) => {
+      const message = (error as any)?.response?.data?.message || '清空失败'
       toast.error(message)
     },
   })
@@ -297,6 +324,22 @@ export function InventoryPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{isLoading ? '...' : stats?.shadowverseEvolveCount || 0}</div>
+          </CardContent>
+        </Card>
+        <Card className="border-blue-500/30 hover:border-blue-400">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-blue-600">库存查看申请</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Button
+              variant="default"
+              size="sm"
+              onClick={() => setViewRequestOpen(true)}
+              className="bg-blue-600 hover:bg-blue-700"
+            >
+              <Eye className="w-4 h-4 mr-1" />
+              管理申请
+            </Button>
           </CardContent>
         </Card>
         
@@ -481,6 +524,18 @@ export function InventoryPage() {
                 {gameTypes.includes('rune') && item.cardProperty && item.cardProperty !== '无' && (
                   <div className="text-xs text-muted-foreground mt-1">属性: {item.cardProperty}</div>
                 )}
+                {item.colorIdentity && item.colorIdentity.length > 0 && (
+                  <div className="flex gap-1 flex-wrap mt-1">
+                    {item.colorIdentity.map((colorId, idx) => {
+                      const colorInfo = COLOR_IDENTITY_MAP[colorId]
+                      return colorInfo ? (
+                        <Badge key={idx} className={`${colorInfo.color} text-white text-xs`}>
+                          {colorInfo.name}
+                        </Badge>
+                      ) : null
+                    })}
+                  </div>
+                )}
                 <div className="flex items-center justify-between mt-2 text-sm text-muted-foreground">
                   <span>{getItemTypeDisplay(item.itemType)}</span>
                   <div className="flex items-center gap-2">
@@ -528,6 +583,7 @@ export function InventoryPage() {
                   <th className="text-center p-4 font-medium">编号</th>
                   <th className="text-center p-4 font-medium">稀有度</th>
                   <th className="text-center p-4 font-medium">属性</th>
+                  <th className="text-center p-4 font-medium">色组</th>
                   <th className="text-center p-4 font-medium">数量</th>
                   <th className="text-center p-4 font-medium">单价</th>
                   <th className="text-right p-4 font-medium">操作</th>
@@ -554,6 +610,20 @@ export function InventoryPage() {
                     <td className="p-4 text-center text-muted-foreground">{gameTypes.includes('rune') ? item.runeCardInfo?.cardNumber || '-' : '-'}</td>
                     <td className="p-4 text-center">{item.rarity ? <Badge variant="outline">{getRarityDisplay(item.rarity)}</Badge> : '-'}</td>
                     <td className="p-4 text-center text-muted-foreground">{gameTypes.includes('rune') ? (item.cardProperty && item.cardProperty !== '无' ? item.cardProperty : '-') : '-'}</td>
+                    <td className="p-4 text-center">
+                      {item.colorIdentity && item.colorIdentity.length > 0 ? (
+                        <div className="flex gap-1 justify-center flex-wrap">
+                          {item.colorIdentity.map((colorId, idx) => {
+                            const colorInfo = COLOR_IDENTITY_MAP[colorId]
+                            return colorInfo ? (
+                              <Badge key={idx} className={`${colorInfo.color} text-white text-xs`}>
+                                {colorInfo.name}
+                              </Badge>
+                            ) : null
+                          })}
+                        </div>
+                      ) : '-'}
+                    </td>
                     <td className="p-4 text-center">
                       <div className="flex items-center justify-center gap-2">
                         <Button
@@ -621,6 +691,11 @@ export function InventoryPage() {
         open={userEditOpen && editingItem !== null}
         onClose={() => setUserEditOpen(false)}
         item={editingItem || ({ itemName: '', quantity: 0, value: 0 } as InventoryItem)}
+      />
+
+      <InventoryViewRequestDialog
+        open={viewRequestOpen}
+        onOpenChange={setViewRequestOpen}
       />
 
       {/* 清空库存确认对话框 */}

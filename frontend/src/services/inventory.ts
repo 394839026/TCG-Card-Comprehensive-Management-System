@@ -34,6 +34,7 @@ export interface InventoryItem {
   acquisitionSource?: string
   acquisitionPrice?: number
   acquisitionDate?: string
+  colorIdentity?: string[]
 }
 
 export interface InventoryStats {
@@ -42,6 +43,7 @@ export interface InventoryStats {
   totalValue: number
   itemTypes: number
   runeCount: number
+  shadowverseEvolveCount?: number
 }
 
 export const inventoryService = {
@@ -59,6 +61,7 @@ export const inventoryService = {
     version?: string;
     itemType?: string;
     cardProperty?: string;
+    colorIdentity?: string;
   }) => {
     const response = await apiClient.get('/user-inventory', { params })
     return response.data

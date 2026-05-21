@@ -657,6 +657,10 @@ export function MessagesPage() {
                         navigate(`/orders?orderId=${orderId}`)
                       }
                     }
+                    // 库存查看申请相关通知跳转到库存页面并打开申请管理
+                    if (notification.type === 'inventory_view_request' || notification.type === 'inventory_view_accepted' || notification.type === 'inventory_view_rejected') {
+                      navigate('/inventory?showViewRequests=true')
+                    }
                   }}
                     >
                       <CardContent className="p-4">

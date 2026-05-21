@@ -40,7 +40,6 @@ app.use(express.urlencoded({ extended: true }));
 
 // 静态文件服务 - 放在路由前面，确保文件可以正常访问
 app.use(express.static(path.join(__dirname, 'public')));
-app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
 
 // 请求日志中间件
 app.use((req, res, next) => {

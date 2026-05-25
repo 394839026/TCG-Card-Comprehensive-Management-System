@@ -291,7 +291,7 @@ export function InventoryPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">种类总数</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{isLoading ? '...' : stats?.totalItems || 0}</div>
+            <div className="text-2xl font-bold">{isLoading ? '...' : stats?.itemTypes || 0}</div>
           </CardContent>
         </Card>
         <Card>

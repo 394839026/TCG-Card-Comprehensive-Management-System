@@ -506,6 +506,59 @@ router.put('/users/:id/username',
   }
 );
 
+// @route   PUT /api/auth/users/:id/permissions
+// @desc    修改用户页面权限（仅超级管理员）
+// @access  Private (Superadmin only)
+router.put('/users/:id/permissions',
+  protect,
+  authorize('superadmin'),
+  async (req, res) => {
+    try {
+      const userId = req.params.id;
+      const permissions = req.body;
+
+      // 查找用户
+      const user = await User.findById(userId);
+      if (!user) {
+        return res.status(404).json({ message: '用户不存在' });
+      }
+
+      // 防止修改自己的权限（避免把自己锁在外面）
+      if (user._id.toString() === req.user._id.toString()) {
+        return res.status(400).json({ message: '不能修改自己的权限' });
+      }
+
+      // 验证权限数据结构
+      const validPermissions = ['teams', 'shops', 'decks', 'inventory', 'marketplace', 'analytics', 'messages', 'friends', 'favorites'];
+      const invalidKeys = Object.keys(permissions).filter(key => !validPermissions.includes(key));
+      
+      if (invalidKeys.length > 0) {
+        return res.status(400).json({ 
+          message: `无效的权限字段: ${invalidKeys.join(', ')}`,
+          validPermissions: validPermissions
+        });
+      }
+
+      // 更新权限
+      Object.assign(user.permissions, permissions);
+      await user.save();
+
+      res.json({
+        success: true,
+        message: '用户权限更新成功',
+        data: {
+          _id: user._id,
+          username: user.username,
+          permissions: user.permissions
+        }
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: '服务器错误' });
+    }
+  }
+);
+
 // @route   DELETE /api/auth/users/:id
 // @desc    删除用户（仅超级管理员）
 // @access  Private (Superadmin only)

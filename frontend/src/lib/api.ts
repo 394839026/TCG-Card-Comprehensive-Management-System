@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+// 使用相对路径，让Vite代理生效
+const API_BASE_URL = '/api';
 
 // Function to convert _id to id in objects
 function convertIds(obj: any): any {

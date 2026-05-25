@@ -146,8 +146,8 @@ router.get('/', protect, async (req, res) => {
     console.log('稀有度:', rarity);
     console.log('showZeroQuantity:', showZeroQuantity);
     
-    // 用户库存只获取非模板的数据
-    const query = { isTemplate: { $ne: true } };
+    // 用户库存获取所有数据（包括模板，模板的用户数量会显示为0）
+    const query = {};
 
     if (itemType && itemType !== 'all') {
       if (itemType.includes(',')) {
@@ -331,13 +331,13 @@ router.get('/stats', protect, async (req, res) => {
     const userInventory = await UserInventory.find({ userId: req.user._id }).populate('inventoryItemId');
     
     const totalQuantity = userInventory.reduce((sum, ui) => sum + ui.quantity, 0);
-    const totalValue = userInventory.reduce((sum, ui) => sum + (ui.quantity * ui.value), 0);
+    const totalValue = userInventory.reduce((sum, ui) => sum + (ui.quantity * (ui.inventoryItemId?.value || ui.value || 0)), 0);
     
     const itemsWithQuantity = userInventory.filter(ui => ui.quantity > 0);
     const totalItems = itemsWithQuantity.length;
     
     // 计算物品种类数（按inventoryItemId去重）
-    const uniqueItemIds = new Set(userInventory.map(ui => ui.inventoryItemId._id.toString()));
+    const uniqueItemIds = new Set(userInventory.filter(ui => ui.inventoryItemId).map(ui => ui.inventoryItemId._id.toString()));
     const itemTypes = uniqueItemIds.size;
     
     // 辅助函数：检查物品是否属于某个游戏类型
@@ -349,17 +349,20 @@ router.get('/stats', protect, async (req, res) => {
       return item.gameType === type;
     };
 
+    // 过滤掉没有关联物品模板的记录
+    const validItemsWithQuantity = itemsWithQuantity.filter(ui => ui.inventoryItemId);
+    
     // 计算种类总数（有多少种不同的卡牌
-    const digimonTypeCount = itemsWithQuantity.filter(ui => isGameType(ui.inventoryItemId, 'digimon')).length;
-    const runeTypeCount = itemsWithQuantity.filter(ui => isGameType(ui.inventoryItemId, 'rune')).length;
-    const pokemonTypeCount = itemsWithQuantity.filter(ui => isGameType(ui.inventoryItemId, 'pokemon')).length;
-    const shadowverseEvolveTypeCount = itemsWithQuantity.filter(ui => isGameType(ui.inventoryItemId, 'shadowverse-evolve')).length;
+    const digimonTypeCount = validItemsWithQuantity.filter(ui => isGameType(ui.inventoryItemId, 'digimon')).length;
+    const runeTypeCount = validItemsWithQuantity.filter(ui => isGameType(ui.inventoryItemId, 'rune')).length;
+    const pokemonTypeCount = validItemsWithQuantity.filter(ui => isGameType(ui.inventoryItemId, 'pokemon')).length;
+    const shadowverseEvolveTypeCount = validItemsWithQuantity.filter(ui => isGameType(ui.inventoryItemId, 'shadowverse-evolve')).length;
     
     // 计算物品总数（所有卡牌加起来的数量
-    const digimonCount = itemsWithQuantity.filter(ui => isGameType(ui.inventoryItemId, 'digimon')).reduce((sum, ui) => sum + ui.quantity, 0);
-    const runeCount = itemsWithQuantity.filter(ui => isGameType(ui.inventoryItemId, 'rune')).reduce((sum, ui) => sum + ui.quantity, 0);
-    const pokemonCount = itemsWithQuantity.filter(ui => isGameType(ui.inventoryItemId, 'pokemon')).reduce((sum, ui) => sum + ui.quantity, 0);
-    const shadowverseEvolveCount = itemsWithQuantity.filter(ui => isGameType(ui.inventoryItemId, 'shadowverse-evolve')).reduce((sum, ui) => sum + ui.quantity, 0);
+    const digimonCount = validItemsWithQuantity.filter(ui => isGameType(ui.inventoryItemId, 'digimon')).reduce((sum, ui) => sum + ui.quantity, 0);
+    const runeCount = validItemsWithQuantity.filter(ui => isGameType(ui.inventoryItemId, 'rune')).reduce((sum, ui) => sum + ui.quantity, 0);
+    const pokemonCount = validItemsWithQuantity.filter(ui => isGameType(ui.inventoryItemId, 'pokemon')).reduce((sum, ui) => sum + ui.quantity, 0);
+    const shadowverseEvolveCount = validItemsWithQuantity.filter(ui => isGameType(ui.inventoryItemId, 'shadowverse-evolve')).reduce((sum, ui) => sum + ui.quantity, 0);
     
     // 获取昨天的历史记录来计算变化
     const yesterday = new Date();
@@ -519,8 +522,8 @@ router.get('/user/:userId', protect, async (req, res) => {
     console.log('=== 查看他人库存 ===');
     console.log('查看用户:', ownerUser.username);
     
-    // 用户库存只获取非模板的数据
-    const query = { isTemplate: { $ne: true } };
+    // 用户库存获取所有数据（包括模板，模板的用户数量会显示为0）
+    const query = {};
 
     if (itemType && itemType !== 'all') {
       if (itemType.includes(',')) {

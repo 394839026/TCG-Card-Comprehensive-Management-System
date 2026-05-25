@@ -277,10 +277,20 @@ router.delete('/clear-all',
   async (req, res) => {
     try {
       const { allTemplates } = req.query;
+      const UserInventory = require('../models/UserInventory');
       let query;
       
       if (allTemplates === 'true') {
         query = { isTemplate: true };
+        
+        // 获取所有要删除的模板ID
+        const templatesToDelete = await InventoryItem.find(query, '_id');
+        const templateIds = templatesToDelete.map(t => t._id);
+        
+        // 如果有模板要删除，同步删除用户库存中引用这些模板的记录
+        if (templateIds.length > 0) {
+          await UserInventory.deleteMany({ inventoryItemId: { $in: templateIds } });
+        }
       } else {
         query = { userId: req.user._id };
       }
@@ -288,7 +298,7 @@ router.delete('/clear-all',
       const result = await InventoryItem.deleteMany(query);
       res.json({
         success: true,
-        message: `已清空 ${result.deletedCount} 条数据`
+        message: `已清空 ${result.deletedCount} 条数据，相关个人库存记录已同步清理`
       });
     } catch (error) {
       console.error(error);
@@ -906,11 +916,16 @@ router.delete('/:id', protect, async (req, res) => {
       return res.status(403).json({ message: '无权删除此物品' });
     }
 
+    // 删除所有用户库存中引用此物品的记录
+    const UserInventory = require('../models/UserInventory');
+    await UserInventory.deleteMany({ inventoryItemId: req.params.id });
+
+    // 删除库存模板/物品
     await InventoryItem.findByIdAndDelete(req.params.id);
 
     res.json({
       success: true,
-      message: '物品已删除'
+      message: '物品已删除，相关个人库存记录已同步清理'
     });
   } catch (error) {
       console.error(error);
